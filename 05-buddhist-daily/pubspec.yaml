@@ -1,0 +1,50 @@
+name: buddhist_daily
+description: 매일 부처님 말씀을 전하는 일력 앱
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 상태관리
+  riverpod: ^2.5.1
+  flutter_riverpod: ^2.5.1
+
+  # 로컬 저장소 (테마, 폰트 설정 저장)
+  shared_preferences: ^2.2.3
+
+  # 홈화면 위젯 (나중에 활성화)
+  home_widget: ^0.6.0
+
+  # 알림 (매일 아침 푸시)
+  flutter_local_notifications: ^17.2.2
+
+  # 날짜 포맷
+  intl: ^0.19.0
+
+  # 공유
+  share_plus: ^7.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  fonts:
+    - family: MulmaruMono
+      fonts:
+        - asset: assets/fonts/MulmaruMono.woff
+    - family: GravitasOne
+      fonts:
+        - asset: assets/fonts/GravitasOne-Regular.ttf
+
+dependency_overrides:
+  win32: ^5.5.4
+  
