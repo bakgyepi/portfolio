@@ -60,6 +60,10 @@ function TodoForm({ mode = 'add', selectedDate, itemToEdit, onSave, onCancel, on
         }
         return false;
     });
+    // 종료일 없이 계속 반복 (endDate === '')
+    const [isForever, setIsForever] = useState(() => {
+        return mode === 'edit' && itemToEdit?.type === 'routine' && !itemToEdit.endDate;
+    });
     const [endDateValue, setEndDateValue] = useState(() => {
         if (mode === 'edit' && itemToEdit?.type === 'routine' && itemToEdit.endDate) {
             return itemToEdit.endDate;
@@ -111,8 +115,11 @@ function TodoForm({ mode = 'add', selectedDate, itemToEdit, onSave, onCancel, on
         };
 
         if (itemType === 'routine') {
-            const calculatedEndDate = hasDeadline ? endDateValue : getLastDayOfMonth(selectedDate);
-            data.endDate = calculatedEndDate;
+            if (isForever) {
+                data.endDate = '';
+            } else {
+                data.endDate = hasDeadline ? endDateValue : getLastDayOfMonth(selectedDate);
+            }
             data.alarmTime = alarmTimeValue || null;
         }
 
@@ -121,6 +128,15 @@ function TodoForm({ mode = 'add', selectedDate, itemToEdit, onSave, onCancel, on
 
     return (
         <div className="todo-form-wrapper">
+            {mode === 'edit' && (
+                <button
+                    type="button"
+                    onClick={onCancel}
+                    className="btn-back"
+                    aria-label="뒤로가기">
+                    ←
+                </button>
+            )}
             <form onSubmit={handleSubmit} className="todo-form">
                 <div className="todo-form-main">
                     {/* 1. 타입 선택 토글 (수정 모드에서는 타입 변경 차단) */}
@@ -229,6 +245,7 @@ function TodoForm({ mode = 'add', selectedDate, itemToEdit, onSave, onCancel, on
                                     <input
                                         type="date"
                                         value={endDateValue}
+                                        disabled={isForever}
                                         onChange={(e) => {
                                             const newValue = e.target.value;
                                             setEndDateValue(newValue);
@@ -238,8 +255,16 @@ function TodoForm({ mode = 'add', selectedDate, itemToEdit, onSave, onCancel, on
                                         }}
                                         className="date-input" />
 
+                                    <label className="forever-check">
+                                        <input
+                                            type="checkbox"
+                                            checked={isForever}
+                                            onChange={(e) => setIsForever(e.target.checked)} />
+                                        종료일 없이 계속 반복
+                                    </label>
+
                                     <span className="hint-text">
-                                        지정하지 않으면 이번 달 마지막 날까지 반복
+                                        {isForever ? '매일 계속 반복합니다' : '지정하지 않으면 이번 달 마지막 날까지 반복'}
                                     </span>
                                 </div>
                             </div>

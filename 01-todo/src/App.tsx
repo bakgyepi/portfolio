@@ -422,15 +422,16 @@ function TodoApp() {
 
                       return (
                         <li key={todo.id} className="list-item">
-                          <span className="todo-item" style={{ textDecoration: isCompleted ? 'line-through' : 'none', color: isCompleted ? 'var(--text, #aaa)' : 'var(--text-h, #000)', opacity: isCompleted ? 0.6 : 1 }}>
-                            <span onClick={() => handleToggleTodo(todo.id)} className="status-mark">{isCompleted ? '✅' : '⬜'}</span>
-                            {todo.emoji && <span className="todo-emoji">{todo.emoji}</span>}
-                            <span onClick={() => {
-                              setEditingItemId(todo.id);
-                              setViewMode('edit');
-                            }}
-                              className="todo-text">{todo.text}</span>
-
+                          <div className="todo-item" style={{ textDecoration: isCompleted ? 'line-through' : 'none', color: isCompleted ? 'var(--text, #aaa)' : 'var(--text-h, #000)', opacity: isCompleted ? 0.6 : 1 }}>
+                            <div className="todo-list-wrap">
+                              <span onClick={() => handleToggleTodo(todo.id)} className="status-mark">{isCompleted ? '✅' : '⬜'}</span>
+                              {todo.emoji && <span className="todo-emoji">{todo.emoji}</span>}
+                              <span onClick={() => {
+                                setEditingItemId(todo.id);
+                                setViewMode('edit');
+                              }}
+                                className="todo-text">{todo.text}</span>
+                            </div>
                             {todo.type === 'routine' && (
                               <div className="routine-badges">
                                 <span className="badge">🔁 매일 {todo.endDate ? `(~${todo.endDate.substring(5)})` : ''}</span>
@@ -439,7 +440,7 @@ function TodoApp() {
                                 )}
                               </div>
                             )}
-                          </span>
+                          </div>
                           {/* <div className="controls-group">
                             {todo.type === 'routine' && (
                               <button
