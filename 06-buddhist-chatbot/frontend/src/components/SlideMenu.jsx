@@ -2,23 +2,26 @@ import { useEffect } from 'react';
 
 const MENU_ITEMS = [
   {
+    id: 'new-chat',
     icon: '✦',
     label: '새 대화 시작',
     description: '대화 내용을 초기화합니다',
   },
   {
+    id: 'verse',
     icon: '☸',
     label: '오늘의 법구',
     description: '오늘의 부처님 말씀을 만나보세요',
   },
   {
+    id: 'about',
     icon: '🪷',
     label: '이 서비스에 대하여',
     description: '붓다톡 소개 및 경전 출처 안내',
   },
 ];
 
-export default function SlideMenu({ open, onClose, onNewChat }) {
+export default function SlideMenu({ open, onClose, onSelect, currentView }) {
   useEffect(() => {
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose();
@@ -38,11 +41,12 @@ export default function SlideMenu({ open, onClose, onNewChat }) {
 
         <ul className="slide-menu-list">
           {MENU_ITEMS.map((item) => (
-            <li key={item.label}>
+            <li key={item.id}>
               <button
-                className="slide-menu-item"
+                className={`slide-menu-item${currentView === item.id ? ' active' : ''}`}
+                aria-current={currentView === item.id ? 'page' : undefined}
                 onClick={() => {
-                  if (item.label === '새 대화 시작') onNewChat?.();
+                  onSelect?.(item.id);
                   onClose();
                 }}
               >

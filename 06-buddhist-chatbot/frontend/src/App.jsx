@@ -2,6 +2,8 @@ import { useState, useRef } from 'react';
 import ChatWindow from './components/ChatWindow';
 import ChatInput from './components/ChatInput';
 import SlideMenu from './components/SlideMenu';
+import DailyVerse from './components/DailyVerse';
+import About from './components/About';
 import './App.css';
 
 // 백엔드 주소만 넣습니다. API 키는 절대 VITE_ 변수에 넣지 마세요 (빌드 결과물에 공개됨).
@@ -12,7 +14,25 @@ export default function App() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamingText, setStreamingText] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [view, setView] = useState('chat'); // 'chat' | 'verse' | 'about'
   const pendingSources = useRef([]);
+  const abortRef = useRef(null);
+
+  // 새 대화: 진행 중인 응답을 끊고 대화 내용을 비운 뒤 채팅 화면으로
+  const startNewChat = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    pendingSources.current = [];
+    setMessages([]);
+    setIsStreaming(false);
+    setStreamingText('');
+    setView('chat');
+  };
+
+  const handleMenuSelect = (id) => {
+    if (id === 'new-chat') startNewChat();
+    else setView(id);
+  };
 
   const sendMessage = async (text) => {
     const history = messages.map(({ role, content }) => ({ role, content }));
@@ -22,11 +42,15 @@ export default function App() {
     setStreamingText('');
     pendingSources.current = [];
 
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
       const response = await fetch(`${API_URL}/chat/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: text, session_id: 'react', history }),
+        signal: controller.signal,
       });
 
       if (!response.ok) {
@@ -79,6 +103,8 @@ export default function App() {
         }
       }
     } catch (err) {
+      // 새 대화 시작으로 끊은 요청은 오류로 표시하지 않음
+      if (err.name === 'AbortError') return;
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: `서버 연결에 문제가 생겼습니다. 서버가 깨어나는 중이면 30초쯤 뒤 다시 시도해 주세요. (${err.message})`,
@@ -94,7 +120,8 @@ export default function App() {
       <SlideMenu
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
-        onNewChat={() => setMessages([])}
+        onSelect={handleMenuSelect}
+        currentView={view}
       />
 
       <header className="header">
@@ -104,13 +131,18 @@ export default function App() {
         <div className="header-title">🪷 붓다톡</div>
       </header>
 
-      <ChatWindow
-        messages={messages}
-        streamingMsg={streamingText}
-        isStreaming={isStreaming}
-      />
-
-      <ChatInput onSend={sendMessage} disabled={isStreaming} />
+      {view === 'chat' && (
+        <>
+          <ChatWindow
+            messages={messages}
+            streamingMsg={streamingText}
+            isStreaming={isStreaming}
+          />
+          <ChatInput onSend={sendMessage} disabled={isStreaming} />
+        </>
+      )}
+      {view === 'verse' && <DailyVerse onBack={() => setView('chat')} />}
+      {view === 'about' && <About onBack={() => setView('chat')} />}
     </div>
   );
 }
